@@ -1695,3 +1695,33 @@ export type SeasonReport = {
   /** The same season on the Django admin's Season dashboard. */
   admin_url: string;
 };
+
+/** One counted metric of a season against the same number of days before it. */
+export type SeasonComparisonMetric = { current: number; previous: number; change: number; change_pct: number | null };
+
+/** A review list's weeks in one window: null when the list holds nothing that old (its readings are pruned). */
+export type SeasonReviewWindow = { rows: number; flagged: number; players: number } | null;
+
+/** GET core/reporting/season/compare/ — a season against the same number of days just before it. */
+export type SeasonComparison = {
+  season: { number: number; name: string };
+  /** The season has not started: nothing else is sent. */
+  upcoming: boolean;
+  current?: { start: string; end: string; days: number };
+  previous?: { start: string; end: string; days: number };
+  coverage?: { complete: boolean; missing_current_days: string[]; missing_previous_days: string[] };
+  totals?: Record<'games_started' | 'games_finished' | 'distinct_players' | 'mp_player_sessions', SeasonComparisonMetric>;
+  games?: {
+    game_type: string;
+    games_started: number;
+    games_finished: number;
+    distinct_players: number;
+    mp_player_sessions: number;
+    previous_games_started: number;
+    previous_games_finished: number;
+    previous_distinct_players: number;
+    previous_mp_player_sessions: number;
+  }[];
+  fair_play?: { key: string; label: string; first_week: string | null; current: SeasonReviewWindow; previous: SeasonReviewWindow }[];
+  season_actions?: { counted_games: number; board_reviews: number; removals: number; voided_games: number };
+};
