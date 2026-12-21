@@ -9,6 +9,7 @@ import { SectionHeader } from '@/components/reports/primitives/SectionHeader';
 import { StatTile } from '@/components/reports/primitives/StatTile';
 import { SeasonChecklist } from '@/components/seasons/SeasonChecklist';
 import { SeasonPerDay } from '@/components/seasons/SeasonPerDay';
+import { SeasonVsBefore } from '@/components/seasons/SeasonVsBefore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSeasonReport } from '@/hooks/use-season-report';
@@ -87,6 +88,8 @@ export default function SeasonPage() {
                   </div>
 
                   <SeasonPerDay rows={data.per_day} />
+
+                  <SeasonVsBefore season={data.season.number} enabled={enabled} />
 
                   <div className="grid gap-4 lg:grid-cols-5">
                     <Card className="min-w-0 lg:col-span-3">

@@ -29,6 +29,7 @@ import type {
   ReportParams,
   RetentionResponse,
   RollupHealth,
+  SeasonComparison,
   SeasonReport,
   SummaryResponse,
   TeamGapsResponse,
@@ -107,6 +108,11 @@ export class ReportsAPI {
    */
   static async getSeason(season?: number): Promise<SeasonReport> {
     return apiFetcher<SeasonReport>(`core/reporting/season/${buildQuery({ season })}`);
+  }
+
+  /** GET /core/reporting/season/compare/ — the season against the same number of days before it. */
+  static async getSeasonComparison(season: number): Promise<SeasonComparison> {
+    return apiFetcher<SeasonComparison>(`core/reporting/season/compare/${buildQuery({ season })}`);
   }
 
   /** GET /core/reporting/glossary/ — what every reported number means. */
