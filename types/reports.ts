@@ -1970,3 +1970,40 @@ export type GuestsResponse = {
     last_game_before_signup: { game: string; people: number }[];
   };
 };
+
+export type AcquisitionChannel = 'share' | 'campaign' | 'search' | 'social' | 'referral' | 'direct' | 'not_recorded';
+
+/** One group of signups (App#3111). Each rate is over the people who have passed its window (`*_measured`). */
+export type AcquisitionCounts = {
+  signups: number;
+  played_measured: number;
+  played: number;
+  played_pct: number | null;
+  day_7_measured: number;
+  day_7_retained: number;
+  day_7_pct: number | null;
+  day_28_measured: number;
+  day_28_retained: number;
+  day_28_pct: number | null;
+};
+
+export type ShareLoopWeek = { week_start: string; shared: number; opened: number; opens: number; completions: number };
+
+/** GET core/reporting/acquisition/ — signups by where they came from, and the Read the Room share loop. Fixed days ending today. */
+export type AcquisitionResponse = {
+  days: number;
+  start: string;
+  end: string;
+  /** First saved first touch; accounts from before it are "not recorded". Null until the first one. */
+  tracking_since: string | null;
+  played_within_days: number;
+  bands: { key: 'day_7' | 'day_28'; from_day: number; to_day: number }[];
+  signups: number;
+  channels: (AcquisitionCounts & { channel: AcquisitionChannel })[];
+  /** The top sources (share code, utm source / medium, referring host), each with its channel. */
+  sources: (AcquisitionCounts & { source: string; channel: AcquisitionChannel })[];
+  share_loop: {
+    weeks: ShareLoopWeek[];
+    totals: Omit<ShareLoopWeek, 'week_start'> & { opens_per_share: number | null; completion_pct: number | null };
+  };
+};

@@ -1,4 +1,5 @@
 import type {
+  AcquisitionResponse,
   ActivityResponse,
   AttemptsResponse,
   CampaignsResponse,
@@ -339,6 +340,14 @@ export class ReportsAPI {
    */
   static async getFeatures(weeks?: number): Promise<FeaturesResponse> {
     return apiFetcher<FeaturesResponse>(`core/reporting/features/${buildQuery({ weeks })}`);
+  }
+
+  /**
+   * GET /core/reporting/acquisition/ — signups by channel and source with
+   * day-7 / day-28 retention, and the Read the Room share loop. Fixed days ending today.
+   */
+  static async getAcquisition(days?: number): Promise<AcquisitionResponse> {
+    return apiFetcher<AcquisitionResponse>(`core/reporting/acquisition/${buildQuery({ days })}`);
   }
 
   /**
