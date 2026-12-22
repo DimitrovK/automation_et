@@ -18,7 +18,7 @@ import { ReportsAPI } from '@/lib/reports-api';
 const DAYS = [28, 90, 180, 365];
 
 const CHANNEL_LABEL: Record<AcquisitionChannel, { label: string; hint: string }> = {
-  share: { label: 'Share links', hint: 'A shared award or story, a friend link, or a Read the Room shared run' },
+  share: { label: 'Share links', hint: 'A shared award or story, a friend link, a Read the Room shared run, or another share code ("other")' },
   campaign: { label: 'Campaigns', hint: 'A link tagged with utm_source: newsletters, posts and ads that tag their links' },
   search: { label: 'Search', hint: 'Google, Bing, DuckDuckGo and other search engines' },
   social: { label: 'Social', hint: 'Facebook, X, Instagram, Reddit, YouTube, TikTok, Discord and others' },
@@ -60,7 +60,7 @@ function CountsHead({ data, first }: { data: AcquisitionResponse; first: string 
     <ReportHead>
       <Th>{first}</Th>
       <Th align="right">Signups</Th>
-      <Th align="right">Played in week 1</Th>
+      <Th align="right">{`Played in days 0–${data.played_within_days - 1}`}</Th>
       <Th align="right">{label('day_7')}</Th>
       <Th align="right">{label('day_28')}</Th>
     </ReportHead>
@@ -111,27 +111,30 @@ export default function AcquisitionPage() {
                 <CardHeader>
                   <CardTitle>Signups by channel</CardTitle>
                   <CardDescription>
-                    {`Each signup counts once, by the first visit of the browser it signed up on (first match: a share link, a campaign tag, a search engine, a social site, any other site, else direct). Played in week 1: a game in the first ${data.played_within_days} days. Back on days N–M: a game in that span after signing up. Each rate counts only people who have passed its days. `}
+                    {`Each signup counts once, by the first visit of the browser it signed up on (first match: a share link, a campaign tag, a search engine, a social site, any other site, else direct). Played in days 0–${data.played_within_days - 1}: a game in the first ${data.played_within_days} days. Back on days N–M: a game in that span after signing up. Each rate counts only people who have passed its days. `}
                     {data.tracking_since
                       ? `Recorded since ${new Date(data.tracking_since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Sofia' })}; earlier signups are "not recorded".`
                       : 'Nothing recorded yet: every signup reads "not recorded" until the first new account arrives with its first visit.'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
-                  <ReportTable>
-                    <CountsHead data={data} first="Channel" />
-                    <tbody>
-                      {data.channels.filter(row => row.signups > 0).map(row => (
-                        <ReportRow key={row.channel}>
-                          <Td strong>
-                            <span title={CHANNEL_LABEL[row.channel].hint}>{CHANNEL_LABEL[row.channel].label}</span>
-                          </Td>
-                          <Counts row={row} />
-                        </ReportRow>
-                      ))}
-                    </tbody>
-                  </ReportTable>
-                  {data.signups === 0 && <EmptyState>No signups in this window.</EmptyState>}
+                  {data.signups === 0
+                    ? <EmptyState>No signups in this window.</EmptyState>
+                    : (
+                        <ReportTable>
+                          <CountsHead data={data} first="Channel" />
+                          <tbody>
+                            {data.channels.filter(row => row.signups > 0).map(row => (
+                              <ReportRow key={row.channel}>
+                                <Td strong>
+                                  <span title={CHANNEL_LABEL[row.channel]?.hint}>{CHANNEL_LABEL[row.channel]?.label ?? row.channel}</span>
+                                </Td>
+                                <Counts row={row} />
+                              </ReportRow>
+                            ))}
+                          </tbody>
+                        </ReportTable>
+                      )}
                 </CardContent>
               </Card>
 
@@ -141,20 +144,24 @@ export default function AcquisitionPage() {
                   <CardDescription>The share code, campaign (source / medium) or referring site behind each channel, most signups first.</CardDescription>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
-                  <ReportTable>
-                    <CountsHead data={data} first="Source" />
-                    <tbody>
-                      {data.sources.map(row => (
-                        <ReportRow key={`${row.channel}:${row.source}`}>
-                          <Td strong>
-                            {row.source}
-                            <span className="ml-2 text-xs text-muted-foreground">{CHANNEL_LABEL[row.channel].label}</span>
-                          </Td>
-                          <Counts row={row} />
-                        </ReportRow>
-                      ))}
-                    </tbody>
-                  </ReportTable>
+                  {data.sources.length === 0
+                    ? <EmptyState>No signups in this window.</EmptyState>
+                    : (
+                        <ReportTable>
+                          <CountsHead data={data} first="Source" />
+                          <tbody>
+                            {data.sources.map(row => (
+                              <ReportRow key={`${row.channel}:${row.source}`}>
+                                <Td strong>
+                                  {row.source}
+                                  <span className="ml-2 text-xs text-muted-foreground">{CHANNEL_LABEL[row.channel]?.label ?? row.channel}</span>
+                                </Td>
+                                <Counts row={row} />
+                              </ReportRow>
+                            ))}
+                          </tbody>
+                        </ReportTable>
+                      )}
                 </CardContent>
               </Card>
 
