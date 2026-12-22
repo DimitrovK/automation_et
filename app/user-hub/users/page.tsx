@@ -232,6 +232,21 @@ function UserHubUsersInner() {
                 </SelectContent>
               </Select>
             </div>
+
+            <div>
+              <label htmlFor="filter-bots" className="mb-1 block text-xs font-medium text-muted-foreground">Bots</label>
+              <Select
+                value={filters.is_bot ?? ALL}
+                onValueChange={v => updateFilter({ is_bot: v === ALL ? undefined : (v as BoolParam) })}
+              >
+                <SelectTrigger id="filter-bots"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All</SelectItem>
+                  <SelectItem value="true">Bots</SelectItem>
+                  <SelectItem value="false">People</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </CardContent>
         </Card>
 

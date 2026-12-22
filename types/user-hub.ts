@@ -121,11 +121,13 @@ export type UserListParams = {
   is_beta_tester?: BoolParam;
   suspension?: SuspensionFilter;
   is_active?: BoolParam;
+  /** Bots and retired simulators (`true`) or everyone else (`false`); App#3191. */
+  is_bot?: BoolParam;
   nationality?: number;
 };
 
 /** The full filter state the Users page owns and syncs to the URL. */
 export type UserListFilters = Pick<
   UserListParams,
-  'search' | 'ordering' | 'page' | 'is_online' | 'favourite_game' | 'has_favourites' | 'is_beta_tester' | 'suspension' | 'is_active'
+  'search' | 'ordering' | 'page' | 'is_online' | 'favourite_game' | 'has_favourites' | 'is_beta_tester' | 'suspension' | 'is_active' | 'is_bot'
 >;
