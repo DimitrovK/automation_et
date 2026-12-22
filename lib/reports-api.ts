@@ -11,6 +11,7 @@ import type {
   DifficultyResponse,
   DurationResponse,
   FallbacksResponse,
+  FeaturesResponse,
   FirstSessionResponse,
   GamesResponse,
   GlossaryResponse,
@@ -23,6 +24,7 @@ import type {
   MultiplayerResponse,
   NationGapsResponse,
   NationOrdering,
+  OverlapResponse,
   PatternsResponse,
   PlayerDetailResponse,
   ProgressResponse,
@@ -320,6 +322,22 @@ export class ReportsAPI {
    */
   static async getCampaigns(days?: number): Promise<CampaignsResponse> {
     return apiFetcher<CampaignsResponse>(`core/reporting/campaigns/${buildQuery({ days })}`);
+  }
+
+  /**
+   * GET /core/reporting/overlap/ — the game x game co-play matrix over the last
+   * `days`, and retention by how many games people play (split window).
+   */
+  static async getOverlap(days?: number): Promise<OverlapResponse> {
+    return apiFetcher<OverlapResponse>(`core/reporting/overlap/${buildQuery({ days })}`);
+  }
+
+  /**
+   * GET /core/reporting/features/ — weekly players using friends, notifications,
+   * titles and achievements, and retention with vs without a friend.
+   */
+  static async getFeatures(weeks?: number): Promise<FeaturesResponse> {
+    return apiFetcher<FeaturesResponse>(`core/reporting/features/${buildQuery({ weeks })}`);
   }
 
   /** GET /core/reporting/difficulty/ — completion and win rate by difficulty. */

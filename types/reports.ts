@@ -1866,3 +1866,72 @@ export type CampaignsResponse = {
   campaigns: CampaignRow[];
   control: CampaignControl | null;
 };
+
+/** People who played in the window's first half with this many distinct games, and how many played again in the second (App#3116). */
+export type BreadthRow = {
+  /** '1', '2', '3' or '4+'. */
+  group: string;
+  games: number;
+  players: number;
+  retained: number;
+  retained_pct: number | null;
+};
+
+/** GET core/reporting/overlap/ — a fixed window ending today, split in two for retention. */
+export type OverlapResponse = {
+  days: number;
+  start: string;
+  /** First day of the second half: retained means any game from here to `end`. */
+  second_half_start: string;
+  end: string;
+  /** Game keys, the order of `matrix`'s rows and columns. */
+  games: string[];
+  /** Distinct people who played anything in the window. */
+  players: number;
+  /** matrix[i][j]: people who played both games[i] and games[j]; the diagonal is each game's players. */
+  matrix: number[][];
+  breadth: BreadthRow[];
+};
+
+export type FeatureStep = 'made_friend' | 'read_notification' | 'unlocked_title' | 'opened_title_picker' | 'unlocked_achievement';
+
+/** One Sofia week: players who did each thing that week (App#3117). */
+export type FeatureWeek = Record<FeatureStep, number> & {
+  week_start: string;
+  /** The week is over; the current one is still filling. */
+  complete: boolean;
+  /** People who played any game that week. */
+  active_players: number;
+};
+
+export type NotificationKindRow = {
+  kind: string;
+  sent: number;
+  seen: number;
+  /** Opened, or cleared by "mark all read". */
+  read: number;
+  read_pct: number | null;
+  /** Reads at least `followed_within_hours` old: the ones the follow-up can judge. */
+  followed_measured: number;
+  /** Of those, reads followed by any game within `followed_within_hours`. */
+  followed_by_game: number;
+  followed_pct: number | null;
+};
+
+export type RetentionGroup = { group: string; players: number; retained: number; retained_pct: number | null };
+
+/** GET core/reporting/features/ — fixed Sofia weeks ending this one, not a range. */
+export type FeaturesResponse = {
+  weeks: number;
+  start: string;
+  end: string;
+  steps: FeatureStep[];
+  cohorts: FeatureWeek[];
+  /** Notifications created in the weeks shown, per kind, most sent first. */
+  notification_kinds: NotificationKindRow[];
+  followed_within_hours: number;
+  /** A snapshot of now: people holding at least one title, and people displaying one. */
+  titles_now: { holding: number; displaying: number };
+  /** The last 28 days split in two, people of the first half by whether they had an accepted friend before the second. */
+  friend_retention: { days: number; start: string; second_half_start: string; end: string; groups: RetentionGroup[] };
+};
