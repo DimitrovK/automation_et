@@ -1694,6 +1694,40 @@ export type SeasonReport = {
   removals: { username: string; game: string; reason: string; by: string; at: string }[];
   /** The same season on the Django admin's Season dashboard. */
   admin_url: string;
+  /** Players short of each board's minimum (App#3114). Absent from a backend older than it. */
+  near_misses?: SeasonNearMisses;
+};
+
+/**
+ * One season board's pool counted by games played: the board's own rule
+ * (active, not a bot, not the pooled guest, not opted out, not removed) less
+ * the minimum games.
+ */
+export type SeasonNearMissBoard = {
+  game_key: string;
+  board: string;
+  board_key: string;
+  label: string;
+  /** The game's main board; the others are its modes, sizes, countries and categories. */
+  main: boolean;
+  min_games: number;
+  /** Everyone in the pool with at least one counted game. */
+  players: number;
+  ranked: number;
+  /** Played, but fewer games than the minimum. */
+  short: number;
+  /** Players by games played, 1 to at least 10 (and min + 5). */
+  histogram: { games: number; players: number }[];
+  /** Players past the histogram's last count. */
+  more: number;
+  /** How many would rank at each minimum, over the histogram's range. */
+  ranked_at: { min_games: number; ranked: number }[];
+};
+
+export type SeasonNearMisses = {
+  boards: SeasonNearMissBoard[];
+  /** A game ranked on read that cannot be counted yet (none today). */
+  not_covered: string[];
 };
 
 /** One counted metric of a season against the same number of days before it. */
