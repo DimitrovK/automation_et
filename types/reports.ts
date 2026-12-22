@@ -1846,7 +1846,18 @@ export type CampaignRow = CampaignOutcome & {
   last_sent: string;
 };
 
-/** People the win-back rule picked on a run day whom the daily cap left out, rebuilt from today's settings and audience. */
+/** One win-back day and where its left-out people come from (App#3148). */
+export type CampaignControlRun = {
+  /** Sofia day, YYYY-MM-DD. */
+  day: string;
+  /** `recorded`: the run stored who the cap held back. `rebuilt`: an older run, rebuilt from today's settings and audience. */
+  source: 'recorded' | 'rebuilt';
+  sent: number;
+  /** Counted in the control on this day (each person once, on the first day that left them out). */
+  people: number;
+};
+
+/** People the win-back rule picked on a run day whom the daily cap left out: recorded at the run, or rebuilt for older runs. */
 export type CampaignControl = CampaignOutcome & {
   campaign: string;
   runs: number;
@@ -1854,6 +1865,7 @@ export type CampaignControl = CampaignOutcome & {
   /** Left out, then sent the win-back within 14 days: dropped from the control. */
   excluded_later_sent: number;
   winback_after_days: number;
+  by_run: CampaignControlRun[];
 };
 
 /** GET core/reporting/campaigns/ — campaigns with a send in the last `days`. Fixed window ending today, not a range. */
