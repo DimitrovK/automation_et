@@ -19,6 +19,7 @@ import type {
   GridParams,
   GridSessionsResponse,
   GrowthResponse,
+  GuestsResponse,
   LapsedResponse,
   LineupsAnalyticsResponse,
   MultiplayerResponse,
@@ -338,6 +339,14 @@ export class ReportsAPI {
    */
   static async getFeatures(weeks?: number): Promise<FeaturesResponse> {
     return apiFetcher<FeaturesResponse>(`core/reporting/features/${buildQuery({ weeks })}`);
+  }
+
+  /**
+   * GET /core/reporting/guests/ — distinct guest browsers per day and per game,
+   * their share of play, and how many became accounts. Fixed days ending today.
+   */
+  static async getGuests(days?: number): Promise<GuestsResponse> {
+    return apiFetcher<GuestsResponse>(`core/reporting/guests/${buildQuery({ days })}`);
   }
 
   /** GET /core/reporting/difficulty/ — completion and win rate by difficulty. */

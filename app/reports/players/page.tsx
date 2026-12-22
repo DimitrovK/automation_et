@@ -6,9 +6,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { InsightsShell } from '@/components/insights/InsightsShell';
 import { FilterBar, FilterGroup, Segmented } from '@/components/reports/filters/FilterBar';
 import { RangePicker } from '@/components/reports/filters/RangePicker';
+import { GuestsPanel } from '@/components/reports/panels/GuestsPanel';
 import { EmptyState } from '@/components/reports/primitives/EmptyState';
 import { ExportButton } from '@/components/reports/primitives/ExportButton';
 import { GameBadge } from '@/components/reports/primitives/GameBadge';
+import { Fold } from '@/components/reports/primitives/PanelCard';
 import { PlayStyleBadge } from '@/components/reports/primitives/PlayStyleBadge';
 import { ReportPanel } from '@/components/reports/primitives/ReportPanel';
 import { ReportHead, ReportRow, ReportTable, Td, Th } from '@/components/reports/primitives/ReportTable';
@@ -87,6 +89,8 @@ export default function PlayersReportPage() {
     enabled,
     'The top-players reporting endpoint',
   );
+  // Its own fixed days ending today, not the range above: guests are counted by browser, not account (App#3110).
+  const guests = useReport(() => ReportsAPI.getGuests(), {}, enabled, 'The guests reporting endpoint');
 
   return (
     <InsightsShell
@@ -261,6 +265,14 @@ export default function PlayersReportPage() {
           </Card>
         )}
       </ReportPanel>
+
+      {/* Everyone above is an account; guests share one, so they are counted
+          by browser here, with how many of them sign up. */}
+      <Fold id="players-guests" title="Guests" summary="Guest browsers per day and per game, their share of play, and how many become accounts after how many guest games. The last 28 days; the filters above do not apply.">
+        <ReportPanel state={guests} skeletonClassName="h-96 w-full">
+          {data => <GuestsPanel data={data} meta={meta} />}
+        </ReportPanel>
+      </Fold>
     </InsightsShell>
   );
 }
