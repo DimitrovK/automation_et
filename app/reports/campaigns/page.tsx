@@ -1,6 +1,6 @@
 'use client';
 
-import type { CampaignOutcome, CampaignReturn } from '@/types/reports';
+import type { CampaignControlRun, CampaignOutcome, CampaignReturn } from '@/types/reports';
 import { useState } from 'react';
 import { InsightsShell } from '@/components/insights/InsightsShell';
 import { FilterBar, FilterGroup } from '@/components/reports/filters/FilterBar';
@@ -28,6 +28,24 @@ function returned(window: CampaignReturn | undefined): string {
     return '—';
   }
   return `${window.pct}% (${window.played} of ${window.measured})`;
+}
+
+/**
+ * Where the left-out people come from. Since App#3148 each daily run records
+ * who the cap held back; days before that are rebuilt from today's settings.
+ */
+function controlSource(runs: CampaignControlRun[]): string {
+  const rebuilt = runs.filter(run => run.source === 'rebuilt').length;
+  const recorded = runs.length - rebuilt;
+  const asRecorded = 'the people the daily run recorded as held back, as they were that day';
+  const asRebuilt = 'rebuilt from today\'s settings and today\'s email consent, since neither was logged then: someone who has opted out since is missing, someone who opted in since counts as left out, and a run stopped by a provider error leaves its unsent people here';
+  if (!rebuilt) {
+    return `Every day uses ${asRecorded}.`;
+  }
+  if (!recorded) {
+    return `Every day is ${asRebuilt}.`;
+  }
+  return `${recorded} of ${runs.length} days use ${asRecorded}; the other ${rebuilt}, from before the run recorded them, are ${asRebuilt}.`;
 }
 
 function ReturnCells({ outcome }: { outcome: CampaignOutcome }) {
@@ -86,7 +104,8 @@ export default function CampaignsPage() {
                     {data.control
                       ? `On each of the ${data.control.runs} win-back days, the people the rule picked (no game for ${data.control.winback_after_days} days, said yes to emails) whom the daily cap did not reach, each counted on the first day it left them out. `
                       : 'The win-back did not run in these days, so there is nothing to compare. '}
-                    Not a random split: the cap sends to the newest accounts first, so the people left out are older accounts. It is rebuilt from today's settings and today's email consent, since neither is logged per day: someone who has opted out since is missing from it, and someone who opted in since counts as left out. A run stopped by a provider error also leaves its unsent people here.
+                    Not a random split: the cap sends to the newest accounts first, so the people left out are older accounts.
+                    {data.control ? ` ${controlSource(data.control.by_run)}` : ''}
                     {data.control && data.control.excluded_later_sent > 0
                       ? ` ${data.control.excluded_later_sent} left out and sent the win-back within 14 days are not counted.`
                       : ''}
