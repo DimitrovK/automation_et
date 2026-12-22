@@ -17,6 +17,7 @@ import type {
   GridParams,
   GridSessionsResponse,
   GrowthResponse,
+  LapsedResponse,
   LineupsAnalyticsResponse,
   MultiplayerResponse,
   NationGapsResponse,
@@ -292,6 +293,15 @@ export class ReportsAPI {
   /** GET /core/reporting/growth/ — weekly new / resurrected / retained / churned. */
   static async getGrowth(params?: ReportParams): Promise<GrowthResponse> {
     return apiFetcher<GrowthResponse>(`core/reporting/growth/${buildQuery(params)}`);
+  }
+
+  /**
+   * GET /core/reporting/lapsed/ — regulars who went quiet: at least `minGames`
+   * in the 28 days before the last 14, none since. Fixed windows ending today,
+   * so it takes no `ReportParams`.
+   */
+  static async getLapsed(minGames?: number, limit?: number): Promise<LapsedResponse> {
+    return apiFetcher<LapsedResponse>(`core/reporting/lapsed/${buildQuery({ min_games: minGames, limit })}`);
   }
 
   /** GET /core/reporting/difficulty/ — completion and win rate by difficulty. */

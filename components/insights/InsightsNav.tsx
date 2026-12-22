@@ -14,6 +14,7 @@ import {
   Shield,
   Trophy,
   User,
+  UserMinus,
   Users,
   Users2,
 } from 'lucide-react';
@@ -53,6 +54,7 @@ export const INSIGHTS_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/reports/players', label: 'Players', icon: Users },
       { href: '/reports/retention', label: 'Retention', icon: Repeat },
+      { href: '/reports/lapsed', label: 'Lapsed regulars', icon: UserMinus },
     ],
   },
   {
