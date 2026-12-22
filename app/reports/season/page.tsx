@@ -8,6 +8,7 @@ import { ReportHead, ReportRow, ReportTable, Td, Th } from '@/components/reports
 import { SectionHeader } from '@/components/reports/primitives/SectionHeader';
 import { StatTile } from '@/components/reports/primitives/StatTile';
 import { SeasonChecklist } from '@/components/seasons/SeasonChecklist';
+import { SeasonNearMisses } from '@/components/seasons/SeasonNearMisses';
 import { SeasonPerDay } from '@/components/seasons/SeasonPerDay';
 import { SeasonVsBefore } from '@/components/seasons/SeasonVsBefore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -123,6 +124,8 @@ export default function SeasonPage() {
                       <SeasonChecklist checks={data.checklist} />
                     </div>
                   </div>
+
+                  {data.near_misses && <SeasonNearMisses nearMisses={data.near_misses} />}
 
                   {data.champions.length > 0 && (
                     <>
