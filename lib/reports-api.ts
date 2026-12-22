@@ -1,6 +1,7 @@
 import type {
   ActivityResponse,
   AttemptsResponse,
+  CampaignsResponse,
   CareerPathAnalyticsResponse,
   CareerPathFootballerDetail,
   CareerPathOrdering,
@@ -32,6 +33,7 @@ import type {
   RollupHealth,
   SeasonComparison,
   SeasonReport,
+  SignupsResponse,
   SummaryResponse,
   TeamGapsResponse,
   TeamOrdering,
@@ -302,6 +304,22 @@ export class ReportsAPI {
    */
   static async getLapsed(minGames?: number, limit?: number): Promise<LapsedResponse> {
     return apiFetcher<LapsedResponse>(`core/reporting/lapsed/${buildQuery({ min_games: minGames, limit })}`);
+  }
+
+  /**
+   * GET /core/reporting/signups/ — weekly signup cohorts: verified, first game,
+   * 3+ games, back in week two, by provider. Fixed weeks ending this one.
+   */
+  static async getSignups(weeks?: number): Promise<SignupsResponse> {
+    return apiFetcher<SignupsResponse>(`core/reporting/signups/${buildQuery({ weeks })}`);
+  }
+
+  /**
+   * GET /core/reporting/campaigns/ — per email campaign sent in the last `days`,
+   * who played after it, and the win-back's left-out control group.
+   */
+  static async getCampaigns(days?: number): Promise<CampaignsResponse> {
+    return apiFetcher<CampaignsResponse>(`core/reporting/campaigns/${buildQuery({ days })}`);
   }
 
   /** GET /core/reporting/difficulty/ — completion and win rate by difficulty. */

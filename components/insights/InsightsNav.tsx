@@ -9,6 +9,7 @@ import {
   Grid3x3,
   HelpCircle,
   LayoutGrid,
+  Mail,
   Repeat,
   Route,
   Shield,
@@ -55,6 +56,7 @@ export const INSIGHTS_NAV_GROUPS: NavGroup[] = [
       { href: '/reports/players', label: 'Players', icon: Users },
       { href: '/reports/retention', label: 'Retention', icon: Repeat },
       { href: '/reports/lapsed', label: 'Lapsed regulars', icon: UserMinus },
+      { href: '/reports/campaigns', label: 'Emails', icon: Mail },
     ],
   },
   {

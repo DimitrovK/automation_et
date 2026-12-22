@@ -10,6 +10,7 @@ import { RangePicker } from '@/components/reports/filters/RangePicker';
 import { FirstSessionFollowup } from '@/components/reports/panels/FirstSessionFollowup';
 import { RetentionByGame } from '@/components/reports/panels/RetentionByGame';
 import { RetentionTable } from '@/components/reports/panels/RetentionTable';
+import { SignupFunnel } from '@/components/reports/panels/SignupFunnel';
 import { ExportButton } from '@/components/reports/primitives/ExportButton';
 import { Fold } from '@/components/reports/primitives/PanelCard';
 import { ReportPanel } from '@/components/reports/primitives/ReportPanel';
@@ -55,6 +56,13 @@ export default function RetentionPage() {
     params,
     enabled,
     'The first-session reporting endpoint',
+  );
+  // Its own fixed weeks (the 12 ending this one), not the range above: a signup's steps need 14 days after it.
+  const signups = useReport(
+    () => ReportsAPI.getSignups(),
+    {},
+    enabled,
+    'The signups reporting endpoint',
   );
 
   return (
@@ -117,6 +125,14 @@ export default function RetentionPage() {
 
         <ReportPanel state={firstSession} skeletonClassName="h-72 w-full">
           {data => <FirstSessionFollowup data={data} meta={meta} />}
+        </ReportPanel>
+      </Fold>
+
+      {/* Before anyone plays: accounts that never played are invisible to
+          both panels above, which start from a first game. */}
+      <Fold id="retention-signup-funnel" title="From signup to week two" summary="Of the people who sign up each week: verified, first game, 3+ games, back in week two, by Google, Discord or email.">
+        <ReportPanel state={signups} skeletonClassName="h-96 w-full">
+          {data => <SignupFunnel data={data} />}
         </ReportPanel>
       </Fold>
 

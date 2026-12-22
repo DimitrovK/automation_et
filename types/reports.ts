@@ -1790,3 +1790,79 @@ export type LapsedResponse = {
   season: { number: number; name: string } | null;
   players: LapsedPlayer[];
 };
+
+/** The signup funnel's steps for one group of signups (App#3112). Each is a count of the people who signed up. */
+export type SignupSteps = {
+  signed_up: number;
+  verified: number;
+  first_game: number;
+  three_games: number;
+  week_two: number;
+};
+
+export type SignupProvider = 'google' | 'discord' | 'email';
+
+export type SignupCohort = SignupSteps & {
+  /** Monday of the Sofia week. */
+  week_start: string;
+  /** Its last signup has had the whole horizon; only complete weeks go into `totals`. */
+  complete: boolean;
+  by_provider: Record<SignupProvider, SignupSteps>;
+};
+
+/** GET core/reporting/signups/ — weekly signup cohorts. Fixed weeks ending this one, not a range. */
+export type SignupsResponse = {
+  weeks: number;
+  start: string;
+  end: string;
+  /** Game steps count the first this many days after signing up. */
+  horizon_days: number;
+  /** Week two starts this many days after signing up. */
+  week_two_from_day: number;
+  min_games: number;
+  steps: (keyof SignupSteps)[];
+  providers: SignupProvider[];
+  /** While off, a password signup is marked verified without a check, so `verified` says nothing for them. */
+  email_verification_enabled: boolean;
+  cohorts: SignupCohort[];
+  totals: SignupSteps & { by_provider: Record<SignupProvider, SignupSteps> };
+};
+
+/** Of a group followed for a window: how many it has fully passed, and how many of those played (App#3113). */
+export type CampaignReturn = { days: number; measured: number; played: number; pct: number | null };
+
+export type CampaignOutcome = {
+  returned: CampaignReturn[];
+  /** Games in the 14 days after, by the people 14 days have passed for. */
+  games_14d: number;
+  games_per_person_14d: number | null;
+};
+
+export type CampaignRow = CampaignOutcome & {
+  campaign: string;
+  kind: 'winback' | 'welcome' | 'broadcast';
+  sent: number;
+  first_sent: string;
+  last_sent: string;
+};
+
+/** People the win-back rule picked on a run day whom the daily cap left out, rebuilt from today's settings and audience. */
+export type CampaignControl = CampaignOutcome & {
+  campaign: string;
+  runs: number;
+  people: number;
+  /** Left out, then sent the win-back within 14 days: dropped from the control. */
+  excluded_later_sent: number;
+  winback_after_days: number;
+};
+
+/** GET core/reporting/campaigns/ — campaigns with a send in the last `days`. Fixed window ending today, not a range. */
+export type CampaignsResponse = {
+  days: number;
+  start: string;
+  end: string;
+  windows: number[];
+  winback_campaign: string;
+  campaigns: CampaignRow[];
+  control: CampaignControl | null;
+};
