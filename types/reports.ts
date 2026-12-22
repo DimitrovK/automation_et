@@ -1759,3 +1759,34 @@ export type SeasonComparison = {
   fair_play?: { key: string; label: string; first_week: string | null; current: SeasonReviewWindow; previous: SeasonReviewWindow }[];
   season_actions?: { counted_games: number; board_reviews: number; removals: number; voided_games: number };
 };
+
+/** One regular who went quiet (App#3115). */
+export type LapsedPlayer = {
+  user_id: number;
+  username: string;
+  /** The `core.game_stats` key they played most in the previous days. */
+  main_game: string;
+  previous_games: number;
+  last_played: string;
+  /** Their place on each game's main board this season, best first. */
+  season_places: { game_key: string; rank: number; size: number }[];
+  marketing_emails: boolean;
+  /** When the win-back email went, or null. A player gets it once. */
+  winback_sent_at: string | null;
+};
+
+/** GET core/reporting/lapsed/ — played before the last 14 days, nothing since. Fixed windows ending today, not a range. */
+export type LapsedResponse = {
+  min_games: number;
+  recent_days: number;
+  previous_days: number;
+  previous_start: string;
+  recent_start: string;
+  end: string;
+  /** Everyone lapsed; `players` holds the first `limit`. */
+  total: number;
+  limit: number;
+  winback_campaign: string;
+  season: { number: number; name: string } | null;
+  players: LapsedPlayer[];
+};
