@@ -20,9 +20,9 @@ function pct(part: number, whole: number): number | null {
 }
 
 /**
- * The ramp step for a share: four bands of 25 points. Text on the two darkest
- * steps (light mode) or the two lightest (dark mode) flips colour so it stays
- * readable on the fill.
+ * The ramp step for a share: four bands of 25 points. Text is white on the
+ * three darker steps in light mode and the two darker ones in dark mode, dark
+ * elsewhere, so it stays readable on the fill.
  */
 function cellStyle(share: number, ramp: string[], isDark: boolean): React.CSSProperties {
   const step = Math.min(ramp.length - 1, Math.floor(share / 25));
@@ -90,7 +90,7 @@ export function CoPlayHeatmap({ data, meta }: { data: OverlapResponse; meta: Gam
                                     title={label}
                                     aria-label={label}
                                   >
-                                    {`${share}%`}
+                                    {share === 0 ? '<1%' : `${share}%`}
                                   </span>
                                 )}
                           </Td>
