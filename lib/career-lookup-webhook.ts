@@ -1,3 +1,4 @@
+import { refreshAccessToken } from '@/lib/access-token';
 import config from '@/lib/config';
 
 /**
@@ -22,24 +23,6 @@ export function mayReceiveToken(webhookUrl: string): boolean {
   } catch {
     return false;
   }
-}
-
-async function refreshAccessToken(): Promise<string | null> {
-  const refresh = localStorage.getItem('refresh_token');
-  if (!refresh) {
-    return null;
-  }
-  const response = await fetch(config.getApiUrl('token/refresh/'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh }),
-  });
-  if (!response.ok) {
-    return null;
-  }
-  const { access } = await response.json();
-  localStorage.setItem('token', access);
-  return access;
 }
 
 export async function postCareerLookup(webhookUrl: string, body: Record<string, string | undefined>, signal?: AbortSignal): Promise<Response> {

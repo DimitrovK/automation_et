@@ -28,6 +28,7 @@ import { ApiButton } from '@/components/ui/emerald-button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import { refreshAccessToken } from '@/lib/access-token';
 import { sendDiscordMessageAction } from '@/lib/discord-actions';
 import { useDiscord } from './DiscordContext';
 
@@ -97,7 +98,16 @@ export function MessageBox() {
     setSendResult(null);
 
     try {
-      const result = await sendDiscordMessageAction(selectedChannelId, message.trim());
+      // The action checks the caller's staff token itself (App#3118); an expired one is
+      // refreshed once and the send tried again.
+      const send = (token: string | null) => sendDiscordMessageAction(token, selectedChannelId, message.trim());
+      let result = await send(localStorage.getItem('token'));
+      if (!result.success && result.reason === 'unauthorized') {
+        const fresh = await refreshAccessToken();
+        if (fresh) {
+          result = await send(fresh);
+        }
+      }
 
       if (result.success) {
         setSendResult({ type: 'success', message: 'Message sent successfully!' });
@@ -230,7 +240,7 @@ export function MessageBox() {
                         </pre>
                       ),
                       blockquote: ({ children, ...props }) => (
-                        <blockquote className="border-l-4 border-indigo-500 pl-3 italic text-foreground/80" {...props}>
+                        <blockquote className="border-l-4 border-indigo-500 pl-3 text-foreground/80 italic" {...props}>
                           {children}
                         </blockquote>
                       ),
@@ -240,7 +250,7 @@ export function MessageBox() {
                         </strong>
                       ),
                       em: ({ children, ...props }) => (
-                        <em className="italic text-foreground" {...props}>
+                        <em className="text-foreground italic" {...props}>
                           {children}
                         </em>
                       ),
