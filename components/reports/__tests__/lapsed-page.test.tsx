@@ -27,7 +27,7 @@ const report: LapsedResponse = {
 };
 
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ isAuthenticated: true, user: { is_staff: true } }) }));
-vi.mock('@/hooks/use-report', () => ({ useReport: () => ({ data: report, error: null, loading: false, notDeployed: false, refetch: vi.fn() }) }));
+vi.mock('@/hooks/use-report', () => ({ useReport: () => ({ data: report, error: null, isLoading: false, notDeployed: false, refetch: vi.fn() }) }));
 vi.mock('@/hooks/use-game-meta', async importOriginal => ({
   ...(await importOriginal<typeof import('@/hooks/use-game-meta')>()),
   useGameMeta: () => ({ meta: { quiz: { key: 'quiz', label: 'Quizzes Played', display_name: 'Quiz' } } }),

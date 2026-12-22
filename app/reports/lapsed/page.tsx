@@ -20,7 +20,7 @@ import { ReportsAPI } from '@/lib/reports-api';
 const MIN_GAMES = [3, 5, 10, 20];
 
 function day(value: string): string {
-  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Sofia' });
 }
 
 /** "Line-Up #3 of 46": a season board key read as a name. */
