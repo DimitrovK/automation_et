@@ -12,6 +12,7 @@ import { RangePicker } from '@/components/reports/filters/RangePicker';
 import { AbandonedPanel } from '@/components/reports/panels/AbandonedPanel';
 import { AttemptSpread } from '@/components/reports/panels/AttemptSpread';
 import { ContentHealth, FormatFallbacks } from '@/components/reports/panels/ContentHealth';
+import { CoPlayHeatmap, RetentionByBreadth } from '@/components/reports/panels/CrossGameOverlap';
 import { DifficultyOutcomes } from '@/components/reports/panels/DifficultyOutcomes';
 import { DurationTable } from '@/components/reports/panels/DurationTable';
 import { ProgressDropOff } from '@/components/reports/panels/ProgressDropOff';
@@ -117,6 +118,8 @@ export default function GamesIndexPage() {
     enabled,
     'The unfinished-sessions endpoint',
   );
+  // A fixed 28 days split in two for retention, so it takes no range (App#3116).
+  const overlap = useReport(() => ReportsAPI.getOverlap(), {}, enabled, 'The cross-game overlap endpoint');
   const favourites = useFavouredVsPlayed(enabled);
   const state = useReport(
     ReportsAPI.getSummary,
@@ -306,6 +309,17 @@ export default function GamesIndexPage() {
           </Fold>
         )}
       </ReportPanel>
+
+      <Fold id="games-overlap" title="Who plays what else" summary="Which games share players, and whether people who play several games stay longer. Where to cross-promote.">
+        <ReportPanel state={overlap} skeletonClassName="h-96 w-full">
+          {data => (
+            <>
+              <CoPlayHeatmap data={data} meta={meta} />
+              <RetentionByBreadth data={data} />
+            </>
+          )}
+        </ReportPanel>
+      </Fold>
 
       <Fold id="games-difficulty" title="How hard each game is" summary="Completion has been standing in for difficulty, and on two games it does not hold.">
 
