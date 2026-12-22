@@ -19,7 +19,7 @@ const DAYS = [30, 90, 180, 366];
 const KIND_LABEL = { winback: 'Win-back', welcome: 'Welcome', broadcast: 'Newsletter' } as const;
 
 function day(value: string): string {
-  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Sofia' });
+  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Sofia' });
 }
 
 /** "42% (21 of 50)", or a dash until the window has passed anyone. */
