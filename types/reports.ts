@@ -1935,3 +1935,38 @@ export type FeaturesResponse = {
   /** The last 28 days split in two, people of the first half by whether they had an accepted friend before the second. */
   friend_retention: { days: number; start: string; second_half_start: string; end: string; groups: RetentionGroup[] };
 };
+
+/** Guest play for one day or one game (App#3110). A guest browser is one distinct `guest_key`. */
+export type GuestPlay = {
+  guest_browsers: number;
+  sessions: number;
+  guest_sessions: number;
+  guest_share_pct: number | null;
+};
+
+/** GET core/reporting/guests/ — guest browsers, their share of play, and the ones that signed up. Fixed days ending today. */
+export type GuestsResponse = {
+  days: number;
+  start: string;
+  end: string;
+  /** First recorded guest-to-account link; nothing older exists. Null until the first one. */
+  tracking_since: string | null;
+  /** Games whose guests carry their own identity: counted for that game only, never followed to an account. */
+  separate_identity_games: string[];
+  totals: GuestPlay;
+  daily: (GuestPlay & { date: string })[];
+  /** `open_sessions`: guest play from browsers without a usable id, never counted as a browser. */
+  by_game: (GuestPlay & { game: string; open_sessions: number })[];
+  conversion: {
+    /** People who signed up in the window. */
+    signups: number;
+    /** Of them, accounts made from a guest browser. */
+    guest_signups: number;
+    guest_signup_share_pct: number | null;
+    /** Guest browsers that played in the window and signed up. */
+    converted_browsers: number;
+    conversion_rate_pct: number | null;
+    games_before_signup: { median: number | null; groups: { games: string; people: number }[] };
+    last_game_before_signup: { game: string; people: number }[];
+  };
+};
