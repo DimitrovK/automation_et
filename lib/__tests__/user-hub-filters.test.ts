@@ -16,6 +16,7 @@ describe('readFilters', () => {
       is_beta_tester: undefined,
       suspension: undefined,
       is_active: undefined,
+      is_bot: undefined,
     });
   });
 
@@ -62,6 +63,7 @@ describe('serialiseFilters', () => {
       is_beta_tester: 'true',
       suspension: 'FULL_PLATFORM',
       is_active: 'false',
+      is_bot: 'true',
     };
     const back = readFilters(new URLSearchParams(serialiseFilters(original)));
 

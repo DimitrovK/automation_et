@@ -10,7 +10,7 @@ import { prettySlug, suspensionLabel } from '@/lib/user-hub-format';
  * Filter keys that render as removable chips (search has its own input; page
  *  and ordering are not facets). Exported so the page and tests agree on the set.
  */
-export type ChipKey = 'is_online' | 'favourite_game' | 'has_favourites' | 'is_beta_tester' | 'suspension' | 'is_active';
+export type ChipKey = 'is_online' | 'favourite_game' | 'has_favourites' | 'is_beta_tester' | 'suspension' | 'is_active' | 'is_bot';
 
 /** Human label for an active filter value, or null if not set. */
 export function chipLabel(key: ChipKey, filters: UserListFilters): string | null {
@@ -25,6 +25,8 @@ export function chipLabel(key: ChipKey, filters: UserListFilters): string | null
       return filters.is_beta_tester === 'true' ? 'Beta testers' : filters.is_beta_tester === 'false' ? 'Non-beta' : null;
     case 'is_active':
       return filters.is_active === 'true' ? 'Active' : filters.is_active === 'false' ? 'Inactive' : null;
+    case 'is_bot':
+      return filters.is_bot === 'true' ? 'Bots' : filters.is_bot === 'false' ? 'People' : null;
     case 'suspension':
       if (!filters.suspension) {
         return null;
@@ -41,7 +43,7 @@ export function chipLabel(key: ChipKey, filters: UserListFilters): string | null
   }
 }
 
-const CHIP_KEYS: ChipKey[] = ['is_online', 'favourite_game', 'has_favourites', 'is_beta_tester', 'suspension', 'is_active'];
+const CHIP_KEYS: ChipKey[] = ['is_online', 'favourite_game', 'has_favourites', 'is_beta_tester', 'suspension', 'is_active', 'is_bot'];
 
 /** Returns the active chip keys for the given filters (for the page + tests). */
 export function activeChipKeys(filters: UserListFilters): ChipKey[] {

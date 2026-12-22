@@ -19,6 +19,10 @@ describe('activeChipKeys', () => {
     expect(activeChipKeys(filters).sort()).toEqual(['favourite_game', 'is_online']);
   });
 
+  it('shows the Bots facet (App#3191)', () => {
+    expect(activeChipKeys({ is_bot: 'true' })).toEqual(['is_bot']);
+  });
+
   it('is empty when no facets are set', () => {
     expect(activeChipKeys({ ordering: 'id', page: 1 })).toEqual([]);
   });

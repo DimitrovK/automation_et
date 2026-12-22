@@ -30,6 +30,7 @@ export function readFilters(params: URLSearchParams): UserListFilters {
       ? (suspension as SuspensionFilter)
       : undefined,
     is_active: asBool(params.get('is_active')),
+    is_bot: asBool(params.get('is_bot')),
   };
 }
 
@@ -65,6 +66,9 @@ export function serialiseFilters(f: UserListFilters): string {
   }
   if (f.is_active) {
     p.set('is_active', f.is_active);
+  }
+  if (f.is_bot) {
+    p.set('is_bot', f.is_bot);
   }
   return p.toString();
 }
