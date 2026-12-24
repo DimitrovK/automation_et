@@ -2,6 +2,7 @@
 
 import type { NavigationPage } from '@/lib/global-nav';
 import {
+  Bot,
   ChevronDown,
   ChevronUp,
   Database,
@@ -120,6 +121,12 @@ export function Navigation({ className }: NavigationProps) {
       icon: LineChart,
       description: 'Activity, games, players and the football data behind them',
       children: INSIGHTS_CHILDREN,
+    },
+    {
+      label: 'Bots',
+      href: '/bots',
+      icon: Bot,
+      description: 'Bot levels vs people, calibration proposals',
     },
     {
       label: 'Discord Control',
