@@ -15,12 +15,14 @@ const policy = (version: string, status: 'ACTIVE' | 'PROPOSED') => ({
   approved_at: null,
   approved_by: null,
   game_offset: 0,
+  based_on: null,
   unrated_levels: {},
   evidence: {},
 });
 
 const PANEL: BotsPanelResponse = {
   games: ['CAREER_PATH'],
+  can_approve: true,
   game_type: 'CAREER_PATH',
   days: 28,
   generated_at: '2026-12-24T10:00:00Z',

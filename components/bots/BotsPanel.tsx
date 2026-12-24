@@ -1,6 +1,6 @@
 'use client';
 
-import type { BotPolicy, BotsPanelResponse } from '@/types/bots';
+import type { BotPolicy, BotsPanelEmpty, BotsPanelResponse } from '@/types/bots';
 import { useState } from 'react';
 import { FilterBar, FilterGroup } from '@/components/reports/filters/FilterBar';
 import { EmptyState } from '@/components/reports/primitives/EmptyState';
@@ -37,7 +37,12 @@ function share(value: number | null): string {
 }
 
 function when(value: string | null): string {
-  return value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  // A bare YYYY-MM-DD is a calendar day: read and shown in UTC so it never slips a day.
+  return value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: value.length === 10 ? 'UTC' : undefined }) : '—';
+}
+
+function hasGame(data: BotsPanelResponse | BotsPanelEmpty): data is BotsPanelResponse {
+  return data.games.length > 0;
 }
 
 function gameLabel(game: string): string {
@@ -45,6 +50,7 @@ function gameLabel(game: string): string {
 }
 
 function ApproveButton({ policy, active, onApproved }: { policy: BotPolicy; active?: string; onApproved: () => void }) {
+  const stale = policy.based_on !== null && policy.based_on !== active;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const approve = async () => {
@@ -70,6 +76,7 @@ function ApproveButton({ policy, active, onApproved }: { policy: BotPolicy; acti
             <AlertDialogTitle>{`Make ${policy.version} ACTIVE?`}</AlertDialogTitle>
             <AlertDialogDescription>
               {`New bot seats play with ${policy.version} from now on${active ? `; ${active} is retired` : ''}. Rooms already playing keep their version. Anchors and ratings don't change.`}
+              {stale && ` Careful: it was built on ${policy.based_on}, not on ${active ?? 'the active version'}, so it would drop whatever changed since.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -90,7 +97,7 @@ function Policies({ data, onApproved }: { data: BotsPanelResponse; onApproved: (
       <CardHeader>
         <CardTitle>Policy versions</CardTitle>
         <CardDescription>
-          The bots' numbers. Calibration only proposes; a version plays only once someone approves it here (or in Django admin). The game offset moves every level's skill by the same amount.
+          The bots' numbers. Calibration only proposes; a version plays only once someone approves it here (or in Django admin). The game offset moves every level's skill by the same amount; a weekly proposal names the version it was built on.
         </CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
@@ -113,8 +120,8 @@ function Policies({ data, onApproved }: { data: BotsPanelResponse; onApproved: (
                 <Td>
                   <Badge variant={policy.status === 'ACTIVE' ? 'default' : policy.status === 'PROPOSED' ? 'secondary' : 'outline'}>{policy.status}</Badge>
                 </Td>
-                <Td>{policy.proposed_by}</Td>
-                <Td align="right">{policy.game_offset.toFixed(2)}</Td>
+                <Td>{policy.based_on ? `${policy.proposed_by}, on ${policy.based_on}` : policy.proposed_by}</Td>
+                <Td align="right">{dash(policy.game_offset, 2)}</Td>
                 <Td>
                   {Object.keys(policy.unrated_levels).length === 0
                     ? '—'
@@ -135,7 +142,7 @@ function Policies({ data, onApproved }: { data: BotsPanelResponse; onApproved: (
                       )}
                 </Td>
                 <Td align="right">
-                  {policy.status === 'PROPOSED' && <ApproveButton policy={policy} active={active} onApproved={onApproved} />}
+                  {policy.status === 'PROPOSED' && data.can_approve && <ApproveButton policy={policy} active={active} onApproved={onApproved} />}
                 </Td>
               </ReportRow>
             ))}
@@ -159,9 +166,9 @@ function Body({ data, onApproved }: { data: BotsPanelResponse; onApproved: () =>
 
       <Card>
         <CardHeader>
-          <CardTitle>Games per level and people's score vs target</CardTitle>
+          <CardTitle>Games per level and people's score</CardTitle>
           <CardDescription>
-            {`Rooms that started in the last ${data.days} days. People's score is their average against the level (win 1, draw ½) in rated rooms; the target is what their ratings expected. Score above target: the level plays weaker than its anchor.`}
+            {`Rooms that started in the last ${data.days} days. People's score is their average against the level (win 1, draw ½) in rated rooms, beside what their ratings expected. Ratings are earned against these bots, so settled players sit near it by design; whether a level is off is the weekly check's job (below), which reads people's first rated games.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -172,7 +179,7 @@ function Body({ data, onApproved }: { data: BotsPanelResponse; onApproved: () =>
               <Th align="right">Rated</Th>
               <Th align="right" title="Person-bot pairs in rated rooms">Pairs</Th>
               <Th align="right">People's score</Th>
-              <Th align="right">Target</Th>
+              <Th align="right">Ratings expected</Th>
               <Th align="right">Won · drew · lost</Th>
             </ReportHead>
             <tbody>
@@ -183,7 +190,7 @@ function Body({ data, onApproved }: { data: BotsPanelResponse; onApproved: () =>
                   <Td align="right">{row.rated_matches}</Td>
                   <Td align="right">{row.pairs}</Td>
                   <Td align="right">{dash(row.people_score, 3)}</Td>
-                  <Td align="right">{dash(row.target_score, 3)}</Td>
+                  <Td align="right">{dash(row.rating_expected, 3)}</Td>
                   <Td align="right">{`${row.wins} · ${row.draws} · ${row.losses}`}</Td>
                 </ReportRow>
               ))}
@@ -214,7 +221,7 @@ function Body({ data, onApproved }: { data: BotsPanelResponse; onApproved: () =>
         <CardHeader>
           <CardTitle>Weekly calibration checks</CardTitle>
           <CardDescription>
-            Each Monday: people's score minus what their ratings expected, over the active version's rated games of players with 10+ rated games, pooled across levels. Two weeks in a row with the 95% interval clear of zero write a proposal below.
+            Once a week: people's score minus what their ratings expected, in their first 10 rated games against the active version (one value per room, that week's rooms only), pooled across levels with each level's offset. Two weeks in a row with the 95% interval clear of zero (30+ rooms, 8+ people) write a proposal below.
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -225,7 +232,7 @@ function Body({ data, onApproved }: { data: BotsPanelResponse; onApproved: () =>
                   <ReportHead>
                     <Th>Week of</Th>
                     <Th>Version</Th>
-                    <Th align="right">Pairs</Th>
+                    <Th align="right">Rooms</Th>
                     <Th align="right">People</Th>
                     <Th align="right" title="Mean of score minus expected, ± the 95% interval">Residual</Th>
                     <Th>Per level (offset)</Th>
@@ -267,7 +274,7 @@ export function BotsPanel() {
   const [days, setDays] = useState(28);
   const state = useReport(() => BotsAPI.getPanel(game, days), {}, true, 'The bots panel endpoint', `${game ?? ''}:${days}`);
   const games = state.data?.games ?? [];
-  const selected = game ?? state.data?.game_type;
+  const selected = game ?? (state.data && hasGame(state.data) ? state.data.game_type : undefined);
 
   return (
     <div className="space-y-6">
@@ -294,7 +301,9 @@ export function BotsPanel() {
         </FilterGroup>
       </FilterBar>
       <ReportPanel state={state} skeletonClassName="h-96 w-full">
-        {data => <Body data={data} onApproved={state.refetch} />}
+        {data => hasGame(data)
+          ? <Body data={data} onApproved={state.refetch} />
+          : <EmptyState>No game has bots yet.</EmptyState>}
       </ReportPanel>
     </div>
   );

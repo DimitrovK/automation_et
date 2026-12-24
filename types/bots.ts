@@ -12,8 +12,8 @@ export type BotLevelRow = {
   pairs: number;
   /** People's average score against the level (win 1, draw 0.5). */
   people_score: number | null;
-  /** What their ratings expected, on average: the target. */
-  target_score: number | null;
+  /** What their ratings expected, on average (settled players sit near it by construction). */
+  rating_expected: number | null;
   wins: number;
   draws: number;
   losses: number;
@@ -41,6 +41,7 @@ export type BotActionHealth = {
 export type BotCalibrationWeek = {
   week_start: string;
   policy_version: string;
+  /** Rooms in the sample (one value per person and room). */
   n: number;
   people: number;
   residual: number | null;
@@ -59,12 +60,19 @@ export type BotPolicy = {
   approved_at: string | null;
   approved_by: string | null;
   game_offset: number;
+  /** The ACTIVE version a weekly proposal was built on; null for other proposals. */
+  based_on: string | null;
   unrated_levels: Record<string, string>;
   evidence: Record<string, unknown>;
 };
 
+/** No game has bots yet: only the picker's empty list. */
+export type BotsPanelEmpty = { games: []; can_approve: boolean };
+
 export type BotsPanelResponse = {
   games: string[];
+  /** Whether the viewer may approve a proposal (the model's change permission). */
+  can_approve: boolean;
   game_type: string;
   days: number;
   generated_at: string;
