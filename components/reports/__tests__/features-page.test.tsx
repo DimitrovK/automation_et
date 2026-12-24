@@ -12,13 +12,14 @@ const week = (week_start: string, complete: boolean) => ({
   unlocked_title: 4,
   opened_title_picker: 2,
   unlocked_achievement: 55,
+  played_vs_bots: 3,
 });
 
 const report: FeaturesResponse = {
   weeks: 2,
   start: '2026-12-14',
   end: '2026-12-22',
-  steps: ['made_friend', 'read_notification', 'unlocked_title', 'opened_title_picker', 'unlocked_achievement'],
+  steps: ['made_friend', 'read_notification', 'unlocked_title', 'opened_title_picker', 'unlocked_achievement', 'played_vs_bots'],
   cohorts: [week('2026-12-14', true), week('2026-12-21', false)],
   notification_kinds: [
     { kind: 'friends_accepted', sent: 40, seen: 30, read: 20, read_pct: 50, followed_measured: 18, followed_by_game: 9, followed_pct: 50 },

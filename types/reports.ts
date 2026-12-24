@@ -158,12 +158,43 @@ export type MultiplayerModeRow = {
   rooms_finished: number;
 };
 
+/** Rooms with bots beside the rooms people play each other in: the cannibalisation guard (App#3207). */
+export type BotRoomsReport = {
+  /** Public rooms a person opened in the window: lonely cancels (nobody came) and rooms that reached 2+ people. */
+  public_rooms: {
+    created: number;
+    lonely_cancelled: number;
+    two_people: number;
+    lonely_cancel_pct: number | null;
+    two_people_pct: number | null;
+  };
+  /** Rooms that started with 2+ people (who got a game), every Sofia week (Monday) of the window; `partial` when the window or today cuts the week. */
+  weekly_human_rooms: { week_start: string; rooms: number; partial: boolean }[];
+  /** Rooms that started with a bot, by origin: one person (solo) or more (mixed). */
+  vs_bot_rooms: { origin: 'HOST' | 'VS_BOT' | 'QUICK_PLAY'; solo: number; mixed: number }[];
+  /** Joins refused because the room had already started solo-vs-bot. */
+  late_join_attempts: number;
+  late_join_rooms: number;
+  /** People whose first multiplayer room ever was in the window. */
+  first_rooms: {
+    people: number;
+    finished_first: number;
+    finished_first_pct: number | null;
+    /** Only people whose first room is 30+ days old can show a second room within 30 days. */
+    second_room_measurable: number;
+    second_room_within_30d: number;
+    second_room_pct: number | null;
+  };
+};
+
 export type MultiplayerResponse = {
   /** Always 'rooms' — a reminder this is a different grain from mp_player_sessions. */
   grain: string;
   totals: Omit<MultiplayerGameRow, 'game_type'>;
   by_game: MultiplayerGameRow[];
   by_mode: MultiplayerModeRow[];
+  /** Absent until the backend of App#3207 is deployed. */
+  bot_rooms?: BotRoomsReport;
 } & ResolvedRange;
 
 export type TopPlayer = {
@@ -1905,7 +1936,7 @@ export type OverlapResponse = {
   breadth: BreadthRow[];
 };
 
-export type FeatureStep = 'made_friend' | 'read_notification' | 'unlocked_title' | 'opened_title_picker' | 'unlocked_achievement';
+export type FeatureStep = 'made_friend' | 'read_notification' | 'unlocked_title' | 'opened_title_picker' | 'unlocked_achievement' | 'played_vs_bots';
 
 /** One Sofia week: players who did each thing that week (App#3117). */
 export type FeatureWeek = Record<FeatureStep, number> & {

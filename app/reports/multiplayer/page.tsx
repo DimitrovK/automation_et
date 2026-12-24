@@ -6,6 +6,7 @@ import { InsightsShell } from '@/components/insights/InsightsShell';
 import { ModeBreakdown } from '@/components/reports/charts/ModeBreakdown';
 import { FilterBar } from '@/components/reports/filters/FilterBar';
 import { RangePicker } from '@/components/reports/filters/RangePicker';
+import { BotRoomsPanel } from '@/components/reports/panels/BotRoomsPanel';
 import { MultiplayerFunnel } from '@/components/reports/panels/MultiplayerFunnel';
 import { EmptyState } from '@/components/reports/primitives/EmptyState';
 import { ExportButton } from '@/components/reports/primitives/ExportButton';
@@ -113,6 +114,8 @@ export default function MultiplayerReportPage() {
             <MultiplayerFunnel rows={data.by_game} meta={meta} />
 
             <ModeBreakdown rows={data.by_mode} meta={meta} onSelectGame={key => setGame(game === key ? null : key)} />
+
+            {data.bot_rooms && <BotRoomsPanel report={data.bot_rooms} />}
 
             <Card>
               <CardHeader>
