@@ -48,3 +48,6 @@ Thumbs.db
 # npm's lockfile is deliberately not tracked: Vercel installs with pnpm, and a
 # second lockfile silently stopped deploys once already. Use `pnpm install`.
 package-lock.json
+
+# Written by `next dev` (Next.js managed agent rules); generated per Next version.
+AGENTS.md
