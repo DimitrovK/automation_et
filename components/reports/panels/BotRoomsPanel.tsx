@@ -15,6 +15,10 @@ function pct(value: number | null): string {
   return value === null ? '—' : `${value}%`;
 }
 
+function plural(n: number, one: string, many: string): string {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
+}
+
 function week(value: string): string {
   return new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
@@ -47,16 +51,17 @@ export function BotRoomsPanel({ report }: { report: BotRoomsReport }) {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-2">
-            <h3 className="text-sm font-medium">Rooms with two or more people, by week</h3>
+            <h3 className="text-sm font-medium">Rooms that started with two or more people, by week</h3>
             {report.weekly_human_rooms.length === 0
               ? <p className="text-sm text-muted-foreground">None in this window.</p>
               : (
                   <ul className="space-y-1">
                     {report.weekly_human_rooms.map(row => (
-                      <li key={row.week_start} className="flex items-center gap-2 text-sm">
+                      <li key={row.week_start} className="flex items-center gap-2 text-sm" title={row.partial ? 'Part of a week: the window or today cuts it' : undefined}>
                         <span className="w-16 shrink-0 text-muted-foreground">{week(row.week_start)}</span>
-                        <span className="h-3 rounded-sm bg-emerald-600" style={{ width: `${(row.rooms / peak) * 70}%` }} />
+                        <span className={row.partial ? 'h-3 rounded-sm bg-emerald-600/40' : 'h-3 rounded-sm bg-emerald-600'} style={{ width: `${(row.rooms / peak) * 70}%` }} />
                         <span className="tabular-nums">{row.rooms.toLocaleString()}</span>
+                        {row.partial && <span className="text-xs text-muted-foreground">(part week)</span>}
                       </li>
                     ))}
                   </ul>
@@ -82,7 +87,7 @@ export function BotRoomsPanel({ report }: { report: BotRoomsReport }) {
               </tbody>
             </ReportTable>
             <p className="text-xs text-muted-foreground">
-              {`Late joins: ${report.late_join_attempts.toLocaleString()} attempts to join ${report.late_join_rooms.toLocaleString()} room(s) that had already started solo against a bot — people who could have played a person.`}
+              {`Late joins: ${plural(report.late_join_attempts, 'person', 'people')} tried to join ${plural(report.late_join_rooms, 'room', 'rooms')} that had already started solo against a bot — people who could have played a person. Each person counts once per room.`}
             </p>
           </div>
         </div>

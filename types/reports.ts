@@ -168,8 +168,8 @@ export type BotRoomsReport = {
     lonely_cancel_pct: number | null;
     two_people_pct: number | null;
   };
-  /** Rooms that started with 2+ people, per Sofia week (Monday). Weeks without one are left out. */
-  weekly_human_rooms: { week_start: string; rooms: number }[];
+  /** Rooms that started with 2+ people (who got a game), every Sofia week (Monday) of the window; `partial` when the window or today cuts the week. */
+  weekly_human_rooms: { week_start: string; rooms: number; partial: boolean }[];
   /** Rooms that started with a bot, by origin: one person (solo) or more (mixed). */
   vs_bot_rooms: { origin: 'HOST' | 'VS_BOT' | 'QUICK_PLAY'; solo: number; mixed: number }[];
   /** Joins refused because the room had already started solo-vs-bot. */
