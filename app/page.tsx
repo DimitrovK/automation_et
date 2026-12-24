@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Bot,
   Database,
   FileQuestion,
   FileText,
@@ -288,6 +289,28 @@ export default function DashboardPage() {
                   </Link>
                 ))}
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="transition-shadow duration-200 hover:shadow-lg">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bot className="size-5 text-indigo-600" />
+                Bots
+              </CardTitle>
+              <CardDescription>
+                Bot levels and how players do against them: each week&apos;s calibration check,
+                the proposed level changes to approve, and the version bots play now.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button
+                onClick={() => router.push('/bots')}
+                className="w-full border-emerald-500 bg-linear-to-r from-emerald-500 to-green-600 text-white shadow-lg transition-all duration-200 hover:border-emerald-600 hover:from-emerald-600 hover:to-green-700 hover:shadow-xl"
+              >
+                <Bot className="mr-2 size-4" />
+                Open Bots
+              </Button>
             </CardContent>
           </Card>
 
