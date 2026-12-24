@@ -23,7 +23,13 @@ const STEP_LABEL: Record<FeatureStep, { label: string; hint: string }> = {
   unlocked_title: { label: 'Unlocked a title', hint: 'Earned by playing or by completing a profile, so it follows play more than interest' },
   opened_title_picker: { label: 'Opened the title picker', hint: 'Opened the picker with a new title in it' },
   unlocked_achievement: { label: 'Unlocked an achievement', hint: 'Earned by playing, so it follows play more than interest' },
+  played_vs_bots: { label: 'Played vs bots', hint: 'Sat in a multiplayer room that started with a bot, by the week it started' },
 };
+
+/** A step the backend added before this page knew it still gets a column, under its key. */
+function stepLabel(step: string): { label: string; hint?: string } {
+  return STEP_LABEL[step as FeatureStep] ?? { label: step };
+}
 
 const GROUP_LABEL: Record<string, string> = { with_friend: 'With a friend', without_friend: 'Without a friend' };
 
@@ -87,7 +93,7 @@ export default function FeaturesPage() {
                     <ReportHead>
                       <Th>Week of</Th>
                       <Th align="right" title="People who played any game that week">Played</Th>
-                      {data.steps.map(step => <Th key={step} align="right" title={STEP_LABEL[step].hint}>{STEP_LABEL[step].label}</Th>)}
+                      {data.steps.map(step => <Th key={step} align="right" title={stepLabel(step).hint}>{stepLabel(step).label}</Th>)}
                     </ReportHead>
                     <tbody>
                       {[...data.cohorts].reverse().map(week => (
