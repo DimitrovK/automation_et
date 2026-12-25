@@ -2050,3 +2050,104 @@ export type AcquisitionResponse = {
     totals: Omit<ShareLoopWeek, 'week_start'> & { opens_per_share: number | null; completion_pct: number | null };
   };
 };
+
+/**
+ * One game's item health and play friction from the game-event record
+ * (GET /core/reporting/item-health/ and /play-friction/, App#3180). People
+ * only: no guests, bots or retired simulators. Difficulty is the event
+ * record's 1 (easy) … 4 (extreme).
+ */
+export type ItemRef = {
+  item_kind: string;
+  item_id: number;
+  subject_id: number | null;
+};
+
+export type ItemHealthItem = ItemRef & {
+  difficulty: number | null;
+  attempts: number;
+  people: number;
+  solved: number;
+  gave_up: number;
+  solve_rate: number | null;
+  guesses_per_attempt: number;
+};
+
+export type MislabelledItem = ItemHealthItem & {
+  plays_like: number;
+  tier_median: number;
+};
+
+export type SuspiciousWrongAnswer = ItemRef & {
+  guess_ref: number;
+  people: number;
+  times: number;
+  item_people: number;
+  share: number | null;
+};
+
+export type DifficultyCurveRow = {
+  difficulty: number | null;
+  items: number;
+  attempts: number;
+  solved: number;
+  solve_rate: number | null;
+  median_solve_s: number | null;
+};
+
+export type ItemHealthResponse = {
+  people_only: true;
+  broken: ItemHealthItem[];
+  suspicious_wrong: SuspiciousWrongAnswer[];
+  mislabelled: MislabelledItem[];
+  /** False when the tiers' typical solve rates don't fall tier by tier: then no item is judged against them. */
+  tiers_in_order: boolean;
+  curve: DifficultyCurveRow[];
+  thresholds: {
+    broken_min_attempts: number;
+    broken_max_solve_rate: number;
+    min_item_attempts: number;
+    min_tier_items: number;
+    suspect_min_people: number;
+    suspect_min_share: number;
+  };
+} & ResolvedRange;
+
+export type QuitPoint = {
+  position: number | null;
+  reached: number;
+  quit: number;
+  gave_up: number;
+  quit_rate: number | null;
+};
+
+export type HintUse = {
+  /** `NONE`, or the event type and its detail: `HINT`, `HELPER EXTRA_TIME`. */
+  kind: string;
+  items: number;
+  solved: number;
+  solve_rate: number | null;
+};
+
+export type FirstGuessRow = {
+  client: string | null;
+  device: string | null;
+  fe_release: string | null;
+  items: number;
+  median_s: number | null;
+  p90_s: number | null;
+};
+
+export type PlayFrictionResponse = {
+  people_only: true;
+  sessions: number;
+  /** False for games whose every session is a daily puzzle (Line-Up, TenaGoal): they are never abandoned. */
+  abandons_tracked: boolean;
+  /** Non-daily sessions old enough (a day) to have been marked abandoned: the rate's base. */
+  judged_sessions: number | null;
+  abandons: number | null;
+  abandon_rate: number | null;
+  quit_points: QuitPoint[];
+  hints: HintUse[];
+  first_guess: FirstGuessRow[];
+} & ResolvedRange;

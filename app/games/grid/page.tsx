@@ -16,6 +16,7 @@ import { GridAssists } from '@/components/analytics/panels/GridAssists';
 import { GridCriteria } from '@/components/analytics/panels/GridContent';
 import { GridPool } from '@/components/analytics/panels/GridPool';
 import { GridPools } from '@/components/analytics/panels/GridPools';
+import { GameEventFolds } from '@/components/games/GameEventFolds';
 import { TopPlayersCard } from '@/components/games/TopPlayersCard';
 import { InsightsShell } from '@/components/insights/InsightsShell';
 import { DurationHistogram } from '@/components/reports/charts/DurationHistogram';
@@ -250,6 +251,8 @@ export default function GridDashboardPage() {
       <ReportPanel state={content} skeletonClassName="h-16 w-full">
         {data => <GridPools data={data} initialBoard={gridBoard} />}
       </ReportPanel>
+
+      <GameEventFolds gameKey="grid" range={rangeParams} enabled={enabled} />
 
       <SectionHeader title="Multiplayer" description="Grid rooms: whether lobbies become games, who stays to the whistle, and how VAR and Peek are spent." />
 
