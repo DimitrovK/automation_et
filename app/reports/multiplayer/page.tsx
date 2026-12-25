@@ -7,6 +7,7 @@ import { ModeBreakdown } from '@/components/reports/charts/ModeBreakdown';
 import { FilterBar } from '@/components/reports/filters/FilterBar';
 import { RangePicker } from '@/components/reports/filters/RangePicker';
 import { BotRoomsPanel } from '@/components/reports/panels/BotRoomsPanel';
+import { LobbyWaitPanel } from '@/components/reports/panels/LobbyWaitPanel';
 import { MultiplayerFunnel } from '@/components/reports/panels/MultiplayerFunnel';
 import { EmptyState } from '@/components/reports/primitives/EmptyState';
 import { ExportButton } from '@/components/reports/primitives/ExportButton';
@@ -161,6 +162,9 @@ export default function MultiplayerReportPage() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Below the never-started table: the same lobbies, from the wait side (App#3166). */}
+            {data.lobby_by_game && <LobbyWaitPanel rows={data.lobby_by_game} meta={meta} />}
           </>
         )}
       </ReportPanel>
