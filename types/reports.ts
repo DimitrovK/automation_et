@@ -187,6 +187,24 @@ export type BotRoomsReport = {
   };
 };
 
+/**
+ * How long people wait in a lobby before the start, and rooms someone left before it (App#3364), per game.
+ * People's own lobby rooms only (opened by a person, not "Play vs bot"), whatever the include-bots switch says.
+ */
+export type MultiplayerLobbyRow = {
+  game_type: string;
+  /** The base: smaller than `rooms_created`, which counts every room. */
+  lobby_rooms: number;
+  /** Lobby rooms that started: the ones timed. */
+  wait_rooms: number;
+  /** Seconds from open to start; null when none started. */
+  wait_p50_seconds: number | null;
+  wait_p90_seconds: number | null;
+  /** Never started, with a person's seat marked left (the hourly lobby sweep marks seats left too). */
+  left_before_start_rooms: number;
+  left_before_start_pct: number;
+};
+
 export type MultiplayerResponse = {
   /** Always 'rooms' — a reminder this is a different grain from mp_player_sessions. */
   grain: string;
@@ -195,6 +213,8 @@ export type MultiplayerResponse = {
   by_mode: MultiplayerModeRow[];
   /** Absent until the backend of App#3207 is deployed. */
   bot_rooms?: BotRoomsReport;
+  /** Absent until the backend of App#3364 is deployed. */
+  lobby_by_game?: MultiplayerLobbyRow[];
 } & ResolvedRange;
 
 export type TopPlayer = {
