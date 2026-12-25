@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { GAME_CONTENT } from '@/components/games/GameContent';
+import { GameEventFolds } from '@/components/games/GameEventFolds';
 import { TopPlayersCard } from '@/components/games/TopPlayersCard';
 import { InsightsShell } from '@/components/insights/InsightsShell';
 import { ActivityChart } from '@/components/reports/charts/ActivityChart';
@@ -271,6 +272,8 @@ export default function GameDetailPage() {
           {data => <ProgressDropOff data={data} meta={meta} />}
         </ReportPanel>
       </Fold>
+
+      <GameEventFolds gameKey={gameKey} range={contentParams} enabled={ready} />
 
       <Fold id={`game-${gameKey}-material`} title="Material left" summary="Content stock and unfinished sessions (today, not windowed)">
         <ReportPanel state={content} skeletonClassName="h-48 w-full">

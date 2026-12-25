@@ -21,6 +21,7 @@ import type {
   GridSessionsResponse,
   GrowthResponse,
   GuestsResponse,
+  ItemHealthResponse,
   LapsedResponse,
   LineupsAnalyticsResponse,
   MultiplayerResponse,
@@ -29,6 +30,7 @@ import type {
   OverlapResponse,
   PatternsResponse,
   PlayerDetailResponse,
+  PlayFrictionResponse,
   ProgressResponse,
   QuestionBankResponse,
   QuestionsAnalyticsResponse,
@@ -371,6 +373,16 @@ export class ReportsAPI {
   /** GET /core/reporting/progress/ — how far into a session players got. */
   static async getProgress(params?: ReportParams): Promise<ProgressResponse> {
     return apiFetcher<ProgressResponse>(`core/reporting/progress/${buildQuery(params)}`);
+  }
+
+  /** GET /core/reporting/item-health/ — one game's broken items, suspicious wrong answers, difficulty curve (game-event record). */
+  static async getItemHealth(params?: ReportParams): Promise<ItemHealthResponse> {
+    return apiFetcher<ItemHealthResponse>(`core/reporting/item-health/${buildQuery(params)}`);
+  }
+
+  /** GET /core/reporting/play-friction/ — one game's quit points, hint usefulness, time to first guess (game-event record). */
+  static async getPlayFriction(params?: ReportParams): Promise<PlayFrictionResponse> {
+    return apiFetcher<PlayFrictionResponse>(`core/reporting/play-friction/${buildQuery(params)}`);
   }
 
   /** GET /core/reporting/patterns/ — when people play + new vs returning. */

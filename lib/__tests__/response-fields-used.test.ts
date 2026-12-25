@@ -42,6 +42,7 @@ const NOT_RENDERED: Record<string, string> = {
   busiest_cell_games: 'Patterns page removed (#1474 R4) — describes the heatmap that is gone.',
   peak_hour: 'Patterns page removed (#1474 R4). The per-game hour profile shows shape, not a single peak.',
   peak_weekday: 'Patterns page removed (#1474 R4) — weekday shape is noise at this volume.',
+  people_only: 'Always true on the game-event endpoints (App#3180); the fold summaries say "people only" in prose.',
   total_unfinished: 'The unfinished panel leads with the STALE total; the all-inclusive one counts the last hour, which is mostly people still playing.',
 };
 
