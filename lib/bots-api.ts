@@ -1,4 +1,4 @@
-import type { ApprovePolicyResponse, BotsPanelEmpty, BotsPanelResponse } from '@/types/bots';
+import type { ApprovePolicyResponse, BotFeedbackResponse, BotsPanelEmpty, BotsPanelResponse } from '@/types/bots';
 import { apiFetcher } from '@/lib/api-fetcher';
 
 /** The staff Bots panel (App#3206). */
@@ -10,6 +10,12 @@ export const BotsAPI = {
       query.set('game', game);
     }
     return apiFetcher<BotsPanelResponse | BotsPanelEmpty>(`bots/panel/?${query.toString()}`);
+  },
+
+  /** GET /bots/feedback/?game=&days= (App#3354) — survey answers, comments and per-bot verdicts; no names. */
+  getFeedback(game: string, days: number): Promise<BotFeedbackResponse> {
+    const query = new URLSearchParams({ game, days: String(days) });
+    return apiFetcher<BotFeedbackResponse>(`bots/feedback/?${query.toString()}`);
   },
 
   /** POST /bots/panel/policies/<version>/approve/ — the PROPOSED version becomes ACTIVE, the ACTIVE one RETIRED. */

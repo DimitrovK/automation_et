@@ -84,3 +84,39 @@ export type BotsPanelResponse = {
 };
 
 export type ApprovePolicyResponse = { active: string; retired: string | null };
+
+/** GET /bots/feedback/?game=&days= (App#3354): what people said about bots in one game. No names. */
+export type BotSurveyRow = { answers: number; avg_score: number | null };
+
+export type BotFeedbackComment = {
+  /** Which survey: after the 1st or the 5th finished game against bots. */
+  after_games: number;
+  score: number;
+  comment: string;
+  at: string;
+};
+
+export type BotVerdictRow = {
+  persona_key: string;
+  name: string;
+  level: BotLevel;
+  /** The way to play of the room (blank when the room had none). */
+  mode: string;
+  too_easy: number;
+  about_right: number;
+  too_hard: number;
+};
+
+export type BotFeedbackResponse = {
+  game: string;
+  days: number;
+  feature: {
+    /** Keyed by the survey ("1", "5"); every survey is present, `avg_score` null with no answers. */
+    by_survey: Record<string, BotSurveyRow>;
+    /** "What should we improve?": every choice, with its count. */
+    improve: Record<string, number>;
+    /** The latest comments, newest first (the backend sends at most 20). */
+    comments: BotFeedbackComment[];
+  };
+  verdicts: BotVerdictRow[];
+};

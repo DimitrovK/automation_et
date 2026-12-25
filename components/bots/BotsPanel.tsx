@@ -2,6 +2,7 @@
 
 import type { BotPolicy, BotsPanelEmpty, BotsPanelResponse } from '@/types/bots';
 import { useState } from 'react';
+import { BotsFeedback } from '@/components/bots/BotsFeedback';
 import { FilterBar, FilterGroup } from '@/components/reports/filters/FilterBar';
 import { EmptyState } from '@/components/reports/primitives/EmptyState';
 import { ReportPanel } from '@/components/reports/primitives/ReportPanel';
@@ -263,6 +264,7 @@ function Body({ data, onApproved }: { data: BotsPanelResponse; onApproved: () =>
       </Card>
 
       <Policies data={data} onApproved={onApproved} />
+      <BotsFeedback game={data.game_type} />
       <p className="text-xs text-muted-foreground">{`Read ${new Date(data.generated_at).toLocaleString('en-GB')}. People only; voided rooms left out.`}</p>
     </>
   );
