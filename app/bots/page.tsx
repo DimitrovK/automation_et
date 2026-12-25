@@ -7,7 +7,7 @@ import { LoginForm } from '@/components/login-form';
 import { Navigation } from '@/components/navigation';
 import { useAuth } from '@/lib/auth';
 
-/** Staff Bots page (App#3206): levels vs people, action health, weekly calibration and policy approvals. */
+/** Staff Bots page (App#3206): levels vs people, action health, weekly calibration, policy approvals and feedback (App#3355). */
 export default function BotsPage() {
   const { isLoading, isAuthenticated, user } = useAuth();
 
@@ -28,7 +28,7 @@ export default function BotsPage() {
             Bots
           </h1>
           <p className="text-muted-foreground">
-            How each bot level plays against people, how the bots' moves ran, and the calibration proposals waiting for approval.
+            How each bot level plays against people, how the bots' moves ran, the calibration proposals waiting for approval, and what people said about the bots.
           </p>
         </div>
         <BotsPanel />

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BotsPanel } from '@/components/bots/BotsPanel';
 import { BotsAPI } from '@/lib/bots-api';
 
-vi.mock('@/lib/bots-api', () => ({ BotsAPI: { getPanel: vi.fn(), approve: vi.fn() } }));
+vi.mock('@/lib/bots-api', () => ({ BotsAPI: { getPanel: vi.fn(), approve: vi.fn(), getFeedback: vi.fn() } }));
 
 const policy = (version: string, status: 'ACTIVE' | 'PROPOSED') => ({
   version,
@@ -36,6 +36,7 @@ const PANEL: BotsPanelResponse = {
 describe('botsPanel', () => {
   beforeEach(() => {
     vi.mocked(BotsAPI.getPanel).mockResolvedValue(PANEL);
+    vi.mocked(BotsAPI.getFeedback).mockReturnValue(new Promise(() => {}));
     vi.mocked(BotsAPI.approve).mockResolvedValue({ active: 'cp-2-w2027.02', retired: 'cp-2' });
   });
 
