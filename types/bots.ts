@@ -120,3 +120,58 @@ export type BotFeedbackResponse = {
   };
   verdicts: BotVerdictRow[];
 };
+
+/** Games, rated and casual: "casual" is every room that was not rated (casual starts and lobbies a host filled). */
+export type BotUsageSplit = { games: number; rated: number; casual: number };
+
+export type BotUsageDay = BotUsageSplit & {
+  /** YYYY-MM-DD, the server's local day. */
+  date: string;
+  /** Played their first game against bots that day. */
+  new_players: number;
+  returning_players: number;
+};
+
+export type BotUsageMode = BotUsageSplit & { mode: string; label: string; players: number };
+
+export type BotUsageGame = BotUsageSplit & { game_type: string; label: string; players: number; modes: BotUsageMode[] };
+
+export type BotUsageDifficulty = 'EASY' | 'NORMAL' | 'HARD' | 'EXTREME';
+
+export type BotUsageMix = {
+  rounds: number;
+  /** Every difficulty, in order, with its share of the rounds (null with no rounds). */
+  drawn: { difficulty: BotUsageDifficulty; rounds: number; pct: number | null }[];
+};
+
+/** GET /bots/usage/ (App#3511): people only, staff left out, every game at once. */
+export type BotUsageResponse = {
+  /** The day of the first game against bots; null before any. */
+  since: string | null;
+  today: string;
+  totals: BotUsageSplit & { players: number };
+  /** Every day from `since` to today, 0 too. */
+  days: BotUsageDay[];
+  by_game: BotUsageGame[];
+  follow_up: {
+    /** People with a first game against bots. */
+    players: number;
+    /** …who played a second one, so far. */
+    came_back: number;
+    came_back_pct: number | null;
+    within_days: number;
+    /** People whose first game is at least `within_days` old. */
+    measurable: number;
+    came_back_within: number;
+    came_back_within_pct: number | null;
+  };
+  /** Rounds of rooms set to Random footballer difficulty, by the difficulty really drawn. */
+  random_mix: {
+    rooms: number;
+    all: BotUsageMix;
+    rated: BotUsageMix;
+    casual: BotUsageMix;
+    /** The two draws Random can use, in percent: flat, and the newcomer lean. */
+    expected: { flat: Record<BotUsageDifficulty, number>; newcomer: Record<BotUsageDifficulty, number> };
+  };
+};
