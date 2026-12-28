@@ -1,0 +1,12 @@
+# gitleaks config (App#3261): the default rules, plus the files that hold no
+# secrets by design. A false positive goes into a .gitleaksignore (its
+# fingerprint, never the value); a real finding is rotated first (App
+# docs/secrets.md "Suspected leak"). Full-history baseline 2026-12-28: clean.
+title = "ExtraTime admin (automation_et)"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Env template: names only"
+paths = ['''(^|/)\.env\.example$''']

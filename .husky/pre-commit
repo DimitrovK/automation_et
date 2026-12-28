@@ -6,6 +6,13 @@
 # only when you know what you're doing.
 set -e
 
+# Secret scan of the staged diff (App#3261; config .gitleaks.toml). Optional
+# tool: without gitleaks the commit goes on with a warning.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn
+else
+  echo "gitleaks not installed: secret scan skipped (brew install gitleaks)" >&2
+fi
 npx lint-staged
 npm run check-lockfile
 npm run check-types:app
