@@ -68,7 +68,9 @@ describe('distribution', () => {
       .map(s => Number.parseFloat((s as HTMLElement).style.width));
 
     // 1:2 exactly. Widths from the rounded 33.3/66.7 would not sum to 100.
-    expect(widths[0]).toBeCloseTo(100 / 3, 6);
-    expect(widths[1]).toBeCloseTo(200 / 3, 6);
+    // jsdom (like browsers) serialises style lengths to ~6 significant
+    // digits, so 3 decimals still tells 33.3333 apart from 33.3.
+    expect(widths[0]).toBeCloseTo(100 / 3, 3);
+    expect(widths[1]).toBeCloseTo(200 / 3, 3);
   });
 });
