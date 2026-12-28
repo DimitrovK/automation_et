@@ -175,3 +175,60 @@ export type BotUsageResponse = {
     expected: { flat: Record<BotUsageDifficulty, number>; newcomer: Record<BotUsageDifficulty, number> };
   };
 };
+
+export type BotVerdictCounts = { too_easy: number; about_right: number; too_hard: number; total: number };
+
+/** One persona on GET /bots/personas/ (App#3512): people only, staff left out, rooms not really played left out. */
+export type BotPersonaReportRow = {
+  key: string;
+  name: string;
+  level: string;
+  rating: number;
+  /** The drawing on the site (absolute); null for the default picture. */
+  avatar_url: string | null;
+  enabled: boolean;
+  /** Rooms, each once. */
+  games: number;
+  games_this_month: number;
+  players: number;
+  /** Pairs a person finished ahead of it, 0-100; null with no games. */
+  people_win_pct: number | null;
+  /** People's results against it, one per person and room. */
+  record: { wins: number; draws: number; losses: number };
+  rated_share: number | null;
+  /** People who earned each star against it at least once; `clean` null when no game of its rooms can tell. */
+  stars: { win: number; margin: number; clean: number | null };
+  /** People who beat it at least once, of the people who played it. */
+  collection: { beaten_by: number; players: number; pct: number | null };
+  lines_said: number;
+  verdicts: BotVerdictCounts;
+};
+
+export type BotPersonasReportResponse = {
+  /** YYYY-MM, the month `games_this_month` counts. */
+  month: string;
+  /** Rounds (lives in Elimination) ahead for the margin star. */
+  margin: number;
+  built_at: string;
+  /** Weakest first. */
+  personas: BotPersonaReportRow[];
+};
+
+export type BotSaidLine = {
+  /** Null for something said that is no line row: the greeting field, or a line deleted since. */
+  line_id: number | null;
+  text: string;
+  enabled: boolean | null;
+  said: number;
+};
+
+/** GET /bots/personas/<key>/ (App#3512). */
+export type BotPersonaDetail = BotPersonaReportRow & {
+  month: string;
+  margin: number;
+  built_at: string;
+  by_mode: { mode: string; label: string; games: number; people_win_pct: number | null }[];
+  /** By moment, in the moments' order; every line, never said ones at 0, most said first. */
+  lines: { moment: string; label: string; said: number; lines: BotSaidLine[] }[];
+  verdicts_by_mode: ({ mode: string; label: string } & BotVerdictCounts)[];
+};
